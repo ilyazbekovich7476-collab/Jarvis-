@@ -96,16 +96,16 @@ def build_registry() -> dict:
     registry: dict = {}
     gemini_key = os.environ.get("GEMINI_KEY", "").strip()
     if gemini_key:
-        a = GeminiAdapter(gemini_key, os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"))
+        a = GeminiAdapter(gemini_key, os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite"))
         registry[a.info.id] = a
     or_key = os.environ.get("OPENROUTER_KEY", "").strip()
     if or_key:
-        # Две роли через OpenRouter. Названия моделей меняются —
-        # их можно поправить в настройках сервера без правки кода.
-        main = os.environ.get("OPENROUTER_MODEL_DEEPSEEK", "deepseek/deepseek-chat-v3-0324:free")
-        audit = os.environ.get("OPENROUTER_MODEL_GPT", "openai/gpt-oss-20b:free")
-        d = OpenRouterAdapter(or_key, main, "deepseek", "DeepSeek (OpenRouter)")
-        g = OpenRouterAdapter(or_key, audit, "gpt", "GPT (OpenRouter)")
-        registry[d.info.id] = d
-        registry[g.info.id] = g
+        # Две модели через OpenRouter. Список бесплатных моделей часто меняется,
+        # поэтому названия можно поправить в настройках сервера без правки кода:
+        #   OPENROUTER_MODEL_1, OPENROUTER_MODEL_2.
+        # В списке модель подписана своим настоящим названием, чтобы не вводить в заблуждение.
+        for n, default in (("1", "openrouter/free"), ("2", "nvidia/nemotron-3-ultra-550b-a55b:free")):
+            name = os.environ.get(f"OPENROUTER_MODEL_{n}", default).strip() or default
+            m = OpenRouterAdapter(or_key, name, f"openrouter{n}", f"{name} (OpenRouter)")
+            registry[m.info.id] = m
     return registry
