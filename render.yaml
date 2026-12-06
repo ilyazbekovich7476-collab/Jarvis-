@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: jarvis
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: JARVIS_PASSWORD
+        sync: false   # введи сам в панели Render
+      - key: JARVIS_SECRET
+        generateValue: true   # Render сам создаст случайную строку
+      - key: GEMINI_KEY
+        sync: false
+      - key: OPENROUTER_KEY
+        sync: false
